@@ -1,13 +1,16 @@
 {
     "global_settings": {
         "Coordinates": false,
-        "Gcode X": 20,
-        "Gcode Y": 19,
-        "Number Centerpoints": 1,
+        "Gcode X": 20.0,
+        "Gcode Y": 19.0,
+        "Number Centerpoints": 2.0,
+        "Center Offset": true,
         "Snap": true,
-        "Define Center": false,
+        "Define Center": true,
         "Draw points": true,
         "Draw lines": true,
         "Draw sketch lines": false
-    }
+    },
+    "shape_config": {},
+    "spline_config": {}
 }

@@ -17,6 +17,7 @@ class PatternManagerPage:
         self.collapsed = False
         self.options = [0]
         self.config = config
+        self.config.add_callbacks(self.remove_all_rows, self.add_shape_row, self.add_spline_row)
 
     def build(self):
         '''build the rows'''
@@ -26,7 +27,6 @@ class PatternManagerPage:
         ui.button('Remove All', icon='delete', on_click=self.remove_all_rows).props('outline size=sm color=red')
 
         self.container = ui.column().classes('w-full gap-2')
-        self.add_shape_row()
 
     def add_shape_row(self):
         '''add shape row'''
@@ -43,6 +43,7 @@ class PatternManagerPage:
             # Create a new row, and pass our delete method as the callback
             new_row = SplineRow(on_delete_callback=self.remove_row, id=self.id.new_spline_id, cp_options=self.options)
         self.spline_list.append(new_row)
+        self.config.add_spline(new_row)
         self.update_callback()
 
     def remove_row(self, row_instance):
@@ -55,6 +56,7 @@ class PatternManagerPage:
             self.config.remove_shape(row_instance)
         elif isinstance(row_instance, SplineRow):
             self.spline_list.remove(row_instance)
+            self.config.remove_spline(row_instance)
 
     def remove_all_rows(self):
         row_list = self.shape_list.copy() + self.spline_list.copy()

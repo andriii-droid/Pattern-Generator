@@ -12,8 +12,8 @@
         "Draw sketch lines": false
     },
     "shape_config": {
-        "2": {
-            "id": 2,
+        "1": {
+            "id": 1,
             "Centerpoint": 0,
             "Shape": 3,
             "Line Type": "line",
@@ -22,5 +22,6 @@
             "Hex Color": "#000000",
             "Offset": 1
         }
-    }
+    },
+    "spline_config": {}
 }
