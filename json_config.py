@@ -1,5 +1,6 @@
 import json
 from nicegui import ui, events
+from point import Point
 
 
 class JSONConfig():
@@ -102,7 +103,10 @@ class JSONConfig():
 
         config.update({"shape_config":shapes_config})
         config.update({"spline_config":splines_config})
-        print(splines_config)
+
+        cp_config = {"centerpoint_config":{i:point.cartesian for i, point in enumerate(self.cp_getter())}}
+        config.update(cp_config)
+
         with open('config/current_config.json', 'w') as f:
             json.dump(config, f, indent=4)
 
@@ -149,6 +153,7 @@ class JSONConfig():
             global_settings = config["global_settings"]
             shape_configs = config["shape_config"]
             spline_configs = config["spline_config"]
+            cp_configs = config["centerpoint_config"]
 
         
         for control in self.global_controls_list:
@@ -184,6 +189,8 @@ class JSONConfig():
                     control.update()
                 except:
                     pass
+        # print(list(cp_configs.values()))           
+        self.cp_setter([Point(*p) for p in cp_configs.values()])
 
 
 
@@ -192,6 +199,9 @@ class JSONConfig():
         self.add_shape_ui = add_shape
         self.add_spline_ui = add_spline
 
+    def add_cp_callback(self, cp_getter, cp_setter):
+        self.cp_getter = cp_getter
+        self.cp_setter = cp_setter
 
 
 

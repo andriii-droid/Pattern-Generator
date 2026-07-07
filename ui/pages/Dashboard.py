@@ -14,7 +14,7 @@ class DashboardPage():
         self.config = JSONConfig()
         self.pattern_page = PatternManagerPage(self.update_ui, self.config)
         self.line_page = LineManagerPage(self.pattern_page.id.active_ids)
-        self.coordinator = PatternCoordinator(self.pattern_page.update_centers)
+        self.coordinator = PatternCoordinator(self.pattern_page.update_centers, self.config)
 
     def build(self):
         '''builds the dashboard'''

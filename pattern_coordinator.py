@@ -13,15 +13,15 @@ import math
 
 class PatternCoordinator():
     '''exposes functions to the dashboard manipulate patterns '''
-    def __init__(self, center_callback):
+    def __init__(self, center_callback, json_onfig):
+        self.json_config = json_onfig
         self.patterns: list[Shape | Spline] = []
         self.gcode = GCODE(self)
         self.draw = Draw()
         self.pdf = PDF()
-        self.center = CenterPoint(self)
+        self.center = CenterPoint(self, center_callback)
         self.define_center = False
         self._canvas_content = ''''''
-        self.center_callback = center_callback
         self.cords = False
 
     def calculate_and_render(self, pattern_config: PatternConfig, 
@@ -131,7 +131,6 @@ class PatternCoordinator():
             point = Point().from_polar(angle, dist)
    
         self.center.calculate_center_points(num_points=int(num_points), canvas_point=point)
-        self.center_callback([x for x in range(0, len(self.center.center_points))])
 
     def optimize(self):
         pass
