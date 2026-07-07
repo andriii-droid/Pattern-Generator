@@ -14,7 +14,17 @@
     "shape_config": {
         "1": {
             "id": 1,
-            "Centerpoint": 0,
+            "Centerpoint": 2,
+            "Shape": 3,
+            "Line Type": "line",
+            "Number Shapes": 20,
+            "Size": 40,
+            "Hex Color": "#000000",
+            "Offset": 1
+        },
+        "2": {
+            "id": 2,
+            "Centerpoint": 1,
             "Shape": 3,
             "Line Type": "line",
             "Number Shapes": 20,
@@ -30,12 +40,12 @@
             0.0
         ],
         "1": [
-            -57.2331429166,
-            -33.0435704695
+            -0.0,
+            -109.5166118483
         ],
         "2": [
-            57.2331429166,
-            33.0435704695
+            0.0,
+            109.5166118483
         ]
     }
 }

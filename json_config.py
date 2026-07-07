@@ -170,6 +170,8 @@ class JSONConfig():
             else:
                 self.add_spline_ui()
 
+        self.cp_setter([Point(*p) for p in cp_configs.values()])
+
         for shape_control in self.shapes_controls:
             id = shape_control[0]["id"]
             config = shape_configs.get(str(id), "Key not found")
@@ -190,7 +192,6 @@ class JSONConfig():
                 except:
                     pass
         # print(list(cp_configs.values()))           
-        self.cp_setter([Point(*p) for p in cp_configs.values()])
 
 
 
