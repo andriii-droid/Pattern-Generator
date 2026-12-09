@@ -1,9 +1,11 @@
-.pdf
+*.pdf
 /static
-.pyc
-.gcode
+*.pyc
+*.gcode
 /gcode
 **/__pycache__/
 /.venv
-**.txt
-.json
+*.txt
+*.json
+!config/default_config.json
+!.vscode/settings.json
