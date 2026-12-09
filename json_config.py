@@ -4,9 +4,18 @@ from nicegui import ui, events
 from point import Point
 
 
+BASE_CONFIG_DIR = Path(__file__).resolve().parent / "config"
+SYSTEM_CONFIG_DIR = BASE_CONFIG_DIR / "system"
+CUSTOM_CONFIG_DIR = BASE_CONFIG_DIR / "custom"
+CURRENT_CONFIG_PATH = SYSTEM_CONFIG_DIR / "current_config.json"
+DEFAULT_CONFIG_PATH = SYSTEM_CONFIG_DIR / "default_config.json"
+
+
 class JSONConfig():
     def __init__(self):
         '''loads starting config'''
+        SYSTEM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        CUSTOM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         self.global_controls_list = []
         self.shapes_controls = []
         self.splines_controls = []
@@ -81,10 +90,8 @@ class JSONConfig():
                 self.splines_controls.remove(entry)
                 break
 
-    def save_current_config(self):
-        '''Saves current config as json to file'''
-        ui.notify('Config has been saved!', type="positive")
-
+    def _build_config_dict(self) -> dict:
+        '''Serializes the current UI state into a config dictionary.'''
         config = {"global_settings": {control.config_id: control.value for control in self.global_controls_list}}
         shapes_config = {}
         splines_config = {}
@@ -107,35 +114,98 @@ class JSONConfig():
         config["shape_config"] = shapes_config
         config["spline_config"] = splines_config
         config["centerpoint_config"] = {i: point.cartesian for i, point in enumerate(self.cp_getter())}
+        return config
 
-        with open('config/current_config.json', 'w') as f:
+    def _normalize_custom_filename(self, filename: str) -> str:
+        clean = Path(filename.strip()).name
+        if not clean:
+            raise ValueError("Please enter a config filename.")
+        if not clean.lower().endswith(".json"):
+            clean += ".json"
+        return clean
+
+    def list_custom_configs(self) -> list[str]:
+        '''Returns sorted list of custom .json config filenames in config/custom/.'''
+        CUSTOM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        return sorted(p.name for p in CUSTOM_CONFIG_DIR.glob("*.json"))
+
+    def save_current_config(self):
+        '''Saves current config to config/system/current_config.json'''
+        SYSTEM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        config = self._build_config_dict()
+        with open(CURRENT_CONFIG_PATH, 'w') as f:
             json.dump(config, f, indent=4)
+        ui.notify('Config has been saved!', type="positive")
+
+    def save_custom_config(self, filename: str) -> Path | None:
+        '''Saves current config to config/custom/<filename>.json'''
+        try:
+            clean_name = self._normalize_custom_filename(filename)
+        except ValueError as ex:
+            ui.notify(str(ex), type="warning")
+            return None
+
+        CUSTOM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        target_path = CUSTOM_CONFIG_DIR / clean_name
+        config = self._build_config_dict()
+        with open(target_path, 'w') as f:
+            json.dump(config, f, indent=4)
+        ui.notify(f'Saved to config/custom/{clean_name}', type="positive")
+        return target_path
 
     def load_current_config(self):
         '''loads current config to UI (falls back to default config if missing)'''
-        current_path = Path("config/current_config.json")
-        if current_path.exists():
-            self._load_config(str(current_path))
+        if CURRENT_CONFIG_PATH.exists():
+            self._load_config(CURRENT_CONFIG_PATH)
         else:
-            self._load_config("config/default_config.json")
+            self._load_config(DEFAULT_CONFIG_PATH)
 
     def load_default_config(self):
-        '''load default config'''
-        self._load_config("config/default_config.json")
+        '''load default config from config/system/default_config.json'''
+        self._load_config(DEFAULT_CONFIG_PATH)
         ui.notify("Default config loaded!", type="positive")
+
+    def load_custom_config(self, filename: str):
+        '''loads a custom config from config/custom/<filename>'''
+        target_path = CUSTOM_CONFIG_DIR / Path(filename).name
+        if not target_path.exists():
+            ui.notify(f"Custom config not found: {filename}", type="negative")
+            return
+        self._load_config(target_path)
+        ui.notify(f"Loaded config/custom/{target_path.name}", type="positive")
+
+    def download_custom_config(self, filename: str | None = None):
+        '''Saves (if filename given) and downloads a custom config from config/custom/'''
+        if filename and filename.strip():
+            target_path = self.save_custom_config(filename)
+            if target_path is None:
+                return
+            ui.download.file(str(target_path))
+        else:
+            self.save_current_config()
+            ui.download.file(str(CURRENT_CONFIG_PATH))
+            ui.notify('Current config downloaded!', type='positive')
 
     def download_current_config(self):
         '''downloads current config'''
+        self.save_current_config()
         ui.notify('Current config downloaded!', type='positive')
-        ui.download.file('config/current_config.json')
+        ui.download.file(str(CURRENT_CONFIG_PATH))
 
-    async def upload_config(self, e: events.UploadEventArguments):
-        '''loads an uploaded config JSON fully into the UI'''
+    async def upload_config(self, e: events.UploadEventArguments, save_to_custom: bool = True):
+        '''loads an uploaded config JSON into the UI and optionally copies it into config/custom/'''
         try:
             file_content = await e.file.text()
             config_data = json.loads(file_content)
             self._load_config_data(config_data)
-            ui.notify("Config loaded!", type="positive")
+            if save_to_custom and getattr(e.file, 'name', None):
+                clean_name = self._normalize_custom_filename(e.file.name)
+                CUSTOM_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+                with open(CUSTOM_CONFIG_DIR / clean_name, 'w') as f:
+                    json.dump(config_data, f, indent=4)
+                ui.notify(f"Config loaded and saved to config/custom/{clean_name}", type="positive")
+            else:
+                ui.notify("Config loaded!", type="positive")
         except json.JSONDecodeError:
             ui.notify("Error: Invalid JSON format.", type="negative")
         except Exception as ex:
@@ -143,7 +213,7 @@ class JSONConfig():
         finally:
             e.sender.reset()
 
-    def _load_config(self, file):
+    def _load_config(self, file: str | Path):
         '''loads specified config file'''
         with open(file, 'r') as f:
             config = json.load(f)

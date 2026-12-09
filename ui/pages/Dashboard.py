@@ -41,11 +41,11 @@ class DashboardPage():
                         on_click=lambda: self.config.save_current_config()
                         ).props('flat color=orange size=md')
                     ui.button('Download', icon='file_download',
-                        on_click=lambda: self.config.download_current_config()
+                        on_click=self.open_save_custom_dialog
                         ).props('flat color=orange size=md')
-                    uploader = ui.upload(auto_upload=True, on_upload=lambda e: self.config.upload_config(e)).props('accept=.json').classes('hidden')                    
-                    ui.button('UPLOAD', icon='upload', color='blue', 
-                        on_click=lambda: uploader.run_method('pickFiles')).props('flat color=orange size=md')
+                    ui.button('Upload', icon='upload',
+                        on_click=self.open_load_custom_dialog
+                        ).props('flat color=orange size=md')
                     ui.separator().classes('my-2')
                     self.filename_input = ui.input(label='Filename', placeholder='output', suffix='.pdf/.gcode').classes('w-full mb-4')
                 with ui.row().classes('w-full justify-between items-center mb-2'):
@@ -107,8 +107,97 @@ class DashboardPage():
                 self.ii.on('loaded', lambda e: self.coordinator.set_canvas_dimensions(e.args))
                 self.ii.bind_content_from(self.coordinator, 'canvas_content')
 
+        self._build_custom_config_dialogs()
         self.config.add_settings(self)
         self.config.load_current_config()
+
+    def _build_custom_config_dialogs(self):
+        '''Builds Save and Load dialogs defaulting to config/custom/.'''
+        with ui.dialog() as self.save_custom_dialog, ui.card().classes('w-96 p-5'):
+            ui.label('Save / Download Custom Config').classes('text-lg font-bold text-slate-800')
+            ui.label('Folder: config/custom/').classes('text-xs text-slate-500 mb-2')
+            self.custom_save_name = ui.input(
+                label='Config name',
+                placeholder='my_pattern',
+                suffix='.json',
+            ).classes('w-full')
+            self.save_existing_container = ui.row().classes('w-full flex-wrap gap-1 mt-1')
+            with ui.row().classes('w-full justify-end gap-2 mt-4'):
+                ui.button('Cancel', on_click=self.save_custom_dialog.close).props('flat')
+                ui.button('Save to Custom', icon='save', on_click=self._handle_save_custom).props('color=orange')
+                ui.button('Download', icon='file_download', on_click=self._handle_download_custom).props('outline color=orange')
+
+        with ui.dialog() as self.load_custom_dialog, ui.card().classes('w-96 p-5'):
+            ui.label('Load / Upload Custom Config').classes('text-lg font-bold text-slate-800')
+            ui.label('Folder: config/custom/').classes('text-xs text-slate-500 mb-2')
+            self.custom_load_list = ui.column().classes('w-full gap-1 max-h-60 overflow-y-auto')
+            ui.separator().classes('my-3')
+            self.save_uploaded_copy = ui.checkbox('Save uploaded file to config/custom/', value=True)
+            self.external_uploader = ui.upload(
+                auto_upload=True,
+                on_upload=self._handle_external_upload,
+            ).props('accept=.json').classes('hidden')
+            with ui.row().classes('w-full justify-between items-center mt-2'):
+                ui.button(
+                    'Upload external .json',
+                    icon='upload',
+                    on_click=lambda: self.external_uploader.run_method('pickFiles'),
+                ).props('outline color=primary size=sm')
+                ui.button('Close', on_click=self.load_custom_dialog.close).props('flat')
+
+    def open_save_custom_dialog(self):
+        if self.filename_input.value and not self.custom_save_name.value:
+            self.custom_save_name.value = self.filename_input.value
+        self.save_existing_container.clear()
+        existing = self.config.list_custom_configs()
+        if existing:
+            with self.save_existing_container:
+                ui.label('Existing:').classes('text-xs text-slate-500 w-full')
+                for name in existing:
+                    stem = name[:-5] if name.lower().endswith('.json') else name
+                    ui.button(
+                        name,
+                        on_click=lambda s=stem: setattr(self.custom_save_name, 'value', s),
+                    ).props('dense flat size=xs color=slate')
+        self.save_custom_dialog.open()
+
+    def _handle_save_custom(self):
+        saved = self.config.save_custom_config(self.custom_save_name.value or '')
+        if saved is not None:
+            self.save_custom_dialog.close()
+
+    def _handle_download_custom(self):
+        name = (self.custom_save_name.value or '').strip()
+        if not name:
+            ui.notify('Please enter a config filename.', type='warning')
+            return
+        self.config.download_custom_config(name)
+        self.save_custom_dialog.close()
+
+    def open_load_custom_dialog(self):
+        self.custom_load_list.clear()
+        files = self.config.list_custom_configs()
+        with self.custom_load_list:
+            if not files:
+                ui.label('No custom configs found in config/custom/').classes('text-sm text-slate-400 italic')
+            else:
+                for name in files:
+                    with ui.row().classes('w-full items-center justify-between bg-slate-50 px-3 py-1 rounded'):
+                        ui.label(name).classes('text-sm text-slate-700')
+                        ui.button(
+                            'Load',
+                            icon='folder_open',
+                            on_click=lambda n=name: self._handle_load_custom(n),
+                        ).props('flat dense color=primary size=sm')
+        self.load_custom_dialog.open()
+
+    def _handle_load_custom(self, filename: str):
+        self.config.load_custom_config(filename)
+        self.load_custom_dialog.close()
+
+    async def _handle_external_upload(self, e: events.UploadEventArguments):
+        await self.config.upload_config(e, save_to_custom=bool(self.save_uploaded_copy.value))
+        self.load_custom_dialog.close()
 
     def get_drawing_config(self):
         '''collects drawing config data'''

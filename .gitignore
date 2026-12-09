@@ -7,6 +7,6 @@
 /.venv
 *.txt
 *.json
-!config/default_config.json
-!config/christmas_tree_config.json
+!config/system/default_config.json
+!config/custom/*.json
 !.vscode/settings.json
