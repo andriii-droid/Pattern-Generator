@@ -30,6 +30,9 @@ class SplineRow:
                             target_object=self.centers, 
                             target_name='value', 
                             backward=lambda v: f"Centerpoint {v}")
+                    with ui.row().classes('items-center w-full gap-2'):
+                        self.pos_x = ui.number(label='X (mm)', value=0, step=1).classes('w-24')
+                        self.pos_y = ui.number(label='Y (mm)', value=0, step=1).classes('w-24')
                     with ui.row().classes(' w-full'):
                         with ui.column().classes('items-left bg-slate-50 p-3 rounded-lg shadow-sm'):
                             point_labels = ["Start Point", "Control Point", "End Point"]
@@ -64,6 +67,8 @@ class SplineRow:
                                          distance=self.points_ui[2]['dist_input'].value),
             center=Point(0,0),
             id=self.id,
-            center_points=self.centers.value
+            center_points=self.centers.value,
+            pos_x=float(self.pos_x.value or 0.0),
+            pos_y=float(self.pos_y.value or 0.0),
             )
         

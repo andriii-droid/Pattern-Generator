@@ -11,11 +11,13 @@ class Spline():
 
     def generate(self):
         '''generates pooints along a bezier curve'''
+        self._points = []
+        effective_center = self.config.center + Point(self.config.pos_x, -self.config.pos_y)
 
-        #calculates the startpoint in relation to the centerpoint
-        self.start_point = self.config.start_point + self.config.center
-        self.control_point = self.config.control_point + self.config.center
-        self.end_point = self.config.end_point + self.config.center
+        #calculates the startpoint in relation to the centerpoint and coordinate offset
+        self.start_point = self.config.start_point + effective_center
+        self.control_point = self.config.control_point + effective_center
+        self.end_point = self.config.end_point + effective_center
 
         #calculates and draws the points on the spline
         self._points.extend(self._get_even_points_on_curve(num_points=self.config.num_points))
@@ -86,4 +88,8 @@ class Spline():
     
     @property
     def points(self):
+        return self._points
+
+    @property
+    def points_along_circle(self):
         return self._points

@@ -63,7 +63,7 @@ class Draw():
             stroke_width = 0.2
             points = shape.points
 
-        point_lists = [points[i:i + shape.config.shape_type] for i in range(0, len(points), shape.config.shape_type)]
+        point_lists = [points[i:i + shape.vertex_count] for i in range(0, len(points), shape.vertex_count)]
         for point_shape in point_lists:
             for (p1, p2) in zip(point_shape, point_shape[1:]+[point_shape[0]]):
                 if not sketch: self._string_length += p1.distance(p2)
@@ -159,12 +159,35 @@ class Draw():
             if sketch: break
             
     def draw_cords(self):  
-        '''draws the coordinatesystem onto the canvas'''
+        '''draws the coordinate system (mm, +X right, +Y up) onto the canvas'''
         p = (Point(0,0) + self._control_point) * self._scale_factor
-        content = f'''<circle cx="{p.x}" cy="{p.y}" r="{40 * self._scale_factor}" fill="none" stroke="#000000" stroke-width=".1" />'''
-        content += f'''<circle cx="{p.x}" cy="{p.y}" r="{15 * self._scale_factor}" fill="none" stroke="#000000" stroke-width=".1" />'''
-        content += f'''<line x1="{0}" y1="{p.y}" x2="{p.x*2}" y2="{p.y}" fill="none" stroke="#000000" stroke-width=".1" />'''
-        content += f'''<line x1="{p.x}" y1="{0}" x2="{p.x}" y2="{p.y*2}" fill="none" stroke="#000000" stroke-width=".1" />'''
+        content = f'''<circle cx="{p.x}" cy="{p.y}" r="{40 * self._scale_factor}" fill="none" stroke="#94a3b8" stroke-width="0.2" />'''
+        content += f'''<circle cx="{p.x}" cy="{p.y}" r="{15 * self._scale_factor}" fill="none" stroke="#94a3b8" stroke-width="0.2" />'''
+        content += f'''<line x1="0" y1="{p.y}" x2="{p.x*2}" y2="{p.y}" fill="none" stroke="#64748b" stroke-width="0.3" />'''
+        content += f'''<line x1="{p.x}" y1="0" x2="{p.x}" y2="{p.y*2}" fill="none" stroke="#64748b" stroke-width="0.3" />'''
+
+        # X-axis ticks (every 10mm) and labels (every 20mm)
+        for x_mm in range(-50, 51, 10):
+            if x_mm == 0:
+                continue
+            tx = (x_mm + self._control_point.x) * self._scale_factor
+            tick = 3 if x_mm % 20 == 0 else 1.5
+            content += f'''<line x1="{tx}" y1="{p.y - tick}" x2="{tx}" y2="{p.y + tick}" stroke="#64748b" stroke-width="0.3" />'''
+            if x_mm % 20 == 0:
+                content += f'''<text x="{tx}" y="{p.y + 8}" font-size="6" fill="#64748b" text-anchor="middle">{x_mm}</text>'''
+
+        # Y-axis ticks (every 10mm) and labels (every 20mm, +Y up)
+        for y_mm in range(-70, 71, 10):
+            if y_mm == 0:
+                continue
+            ty = (-y_mm + self._control_point.y) * self._scale_factor
+            tick = 3 if y_mm % 20 == 0 else 1.5
+            content += f'''<line x1="{p.x - tick}" y1="{ty}" x2="{p.x + tick}" y2="{ty}" stroke="#64748b" stroke-width="0.3" />'''
+            if y_mm % 20 == 0:
+                content += f'''<text x="{p.x + 5}" y="{ty + 2}" font-size="6" fill="#64748b">{y_mm}</text>'''
+
+        content += f'''<text x="{p.x*2 - 12}" y="{p.y - 4}" font-size="6" fill="#475569">+X</text>'''
+        content += f'''<text x="{p.x + 4}" y="10" font-size="6" fill="#475569">+Y</text>'''
         return content
     
     def _split_list(self, lst, num):

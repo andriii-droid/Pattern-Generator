@@ -34,7 +34,7 @@ class GCODE():
             
         for pat in patterns:
             for p in pat.points_along_circle:
-                content += f"G1 X{p.x + self.a6.x + offset_x:.3f} Y{p.y + self.a6.y + offset_y:.3f} F4800;\n"
+                content += f"G1 X{p.x + self.a6.x + offset_x:.3f} Y{self.a6.y - p.y + offset_y:.3f} F4800;\n"
                 content += "G1 Z0 F4800\n" 
                 content += "G1 Z15 F4800\n"
         content += end

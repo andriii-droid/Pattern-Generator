@@ -1,0 +1,87 @@
+{
+    "global_settings": {
+        "Coordinates": true,
+        "Gcode X": 20.0,
+        "Gcode Y": 19.0,
+        "Number Centerpoints": 0,
+        "Center Offset": false,
+        "Snap": true,
+        "Define Center": false,
+        "Draw points": true,
+        "Draw lines": true,
+        "Draw sketch lines": false
+    },
+    "shape_config": {
+        "1": {
+            "id": 1,
+            "Centerpoint": 0,
+            "Shape": 3,
+            "Line Type": "dotted",
+            "Number Shapes": 1,
+            "Line Points": 7,
+            "Size": 40.0,
+            "Width": 34.0,
+            "Height": 30.0,
+            "X": 0.0,
+            "Y": 34.0,
+            "Rotation": 0.0,
+            "Hex Color": "#1b7a3d",
+            "Offset": 1
+        },
+        "2": {
+            "id": 2,
+            "Centerpoint": 0,
+            "Shape": 3,
+            "Line Type": "dotted",
+            "Number Shapes": 1,
+            "Line Points": 9,
+            "Size": 40.0,
+            "Width": 52.0,
+            "Height": 36.0,
+            "X": 0.0,
+            "Y": 10.0,
+            "Rotation": 0.0,
+            "Hex Color": "#166534",
+            "Offset": 1
+        },
+        "3": {
+            "id": 3,
+            "Centerpoint": 0,
+            "Shape": 3,
+            "Line Type": "dotted",
+            "Number Shapes": 1,
+            "Line Points": 11,
+            "Size": 40.0,
+            "Width": 70.0,
+            "Height": 42.0,
+            "X": 0.0,
+            "Y": -16.0,
+            "Rotation": 0.0,
+            "Hex Color": "#14532d",
+            "Offset": 1
+        },
+        "4": {
+            "id": 4,
+            "Centerpoint": 0,
+            "Shape": "rectangle",
+            "Line Type": "dotted",
+            "Number Shapes": 1,
+            "Line Points": 5,
+            "Size": 40.0,
+            "Width": 14.0,
+            "Height": 18.0,
+            "X": 0.0,
+            "Y": -48.0,
+            "Rotation": 0.0,
+            "Hex Color": "#7c4a21",
+            "Offset": 1
+        }
+    },
+    "spline_config": {},
+    "centerpoint_config": {
+        "0": [
+            0.0,
+            0.0
+        ]
+    }
+}

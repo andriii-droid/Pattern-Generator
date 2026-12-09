@@ -32,7 +32,7 @@ class DrawingConfig:
 @dataclass
 class ShapeConfig:
     """Data contract for shapes"""
-    shape_type: int
+    shape_type: int | str
     num_shapes: int
     size: float
     hex_color: str
@@ -40,7 +40,12 @@ class ShapeConfig:
     line_points: int
     center: Point
     id: int
-    center_points: list[int]
+    center_points: int
+    pos_x: float = 0.0
+    pos_y: float = 0.0
+    rotation: float = 0.0
+    width: float = 40.0
+    height: float = 40.0
 
 @dataclass
 class SplineConfig:
@@ -52,6 +57,8 @@ class SplineConfig:
     center: Point
     id: int
     center_points: int
+    pos_x: float = 0.0
+    pos_y: float = 0.0
 
 @dataclass
 class PatternConfig:

@@ -43,10 +43,10 @@ class PatternCoordinator():
     def _calculate(self, pattern_config: PatternConfig, 
                    center_config: CenterConfig):
         '''calculates the specified patterns and stores the patterns'''
-        self.patterns = []
         done = False
 
         while(True):
+            self.patterns = []
             #for each center point create one pattern
             for cp_id, cp in enumerate(center_config.center_points):
                 for pattern in pattern_config.patterns:
@@ -61,7 +61,7 @@ class PatternCoordinator():
                             s.generate()
                             self.patterns.append(s)
             
-            if not center_config.center_offset or done:
+            if not center_config.center_offset or done or not self.patterns:
                 break
             else:
                 y = []
@@ -69,6 +69,8 @@ class PatternCoordinator():
                 for pat in self.patterns:
                     y.extend([point.y for point in pat.points])
                     x.extend([point.x for point in pat.points])
+                if not x or not y:
+                    break
                 y_offset = - (max(y) + min(y)) / 2
                 x_offset = - (max(x) + min(x)) / 2
                         

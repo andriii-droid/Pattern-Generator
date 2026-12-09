@@ -8,4 +8,5 @@
 *.txt
 *.json
 !config/default_config.json
+!config/christmas_tree_config.json
 !.vscode/settings.json
