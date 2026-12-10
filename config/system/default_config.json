@@ -12,5 +12,11 @@
         "Draw sketch lines": false
     },
     "shape_config": {},
-    "spline_config": {}
+    "spline_config": {},
+    "centerpoint_config": {
+        "0": [
+            0.0,
+            0.0
+        ]
+    }
 }

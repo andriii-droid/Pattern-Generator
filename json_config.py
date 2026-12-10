@@ -19,6 +19,7 @@ class JSONConfig():
         self.global_controls_list = []
         self.shapes_controls = []
         self.splines_controls = []
+        self.on_reset_ui = None
 
     def add_settings(self, page):
         setting_controls = {
@@ -232,6 +233,8 @@ class JSONConfig():
                 control.update()
 
         self.delete_rows_ui()
+        if self.on_reset_ui:
+            self.on_reset_ui()
         combined = list(shape_configs.items()) + list(spline_configs.items())
         sorted_pairs = sorted(combined, key=lambda item: int(item[0]))
 
@@ -296,3 +299,6 @@ class JSONConfig():
     def add_cp_callback(self, cp_getter, cp_setter):
         self.cp_getter = cp_getter
         self.cp_setter = cp_setter
+
+    def add_reset_callback(self, callback):
+        self.on_reset_ui = callback

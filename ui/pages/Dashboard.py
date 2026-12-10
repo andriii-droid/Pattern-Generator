@@ -28,7 +28,7 @@ class DashboardPage():
                 with ui.row().classes('w-full items-center justify-between'):
                     ui.label('Pattern Generator').classes('text-2xl font-bold text-slate-800 mb-2')
                     ui.button('Reset', icon='refresh',
-                        on_click=lambda: self.config.load_default_config()
+                        on_click=self._handle_reset
                         ).props('flat color=red size=md')
                 with ui.row().classes('w-full items-center'):
                     ui.button('Generate Pattern', icon='picture_as_pdf', 
@@ -58,7 +58,7 @@ class DashboardPage():
                     ui.label('Center').classes('text-lg font-semibold text-slate-700')
                     self.num_center_points = ui.number(label='Points', value=1, min=0, step=1).classes('w-24')
                     self.snap = ui.switch('Snap', value=True)
-                    self.define_center = ui.switch('Define', value=False, on_change=self.define_center)
+                    self.define_center = ui.switch('Define', value=False, on_change=self._toggle_define_center)
                     self.offset_center = ui.switch('Offset', value=False)
                 ui.separator().classes('my-2')
 
@@ -108,6 +108,7 @@ class DashboardPage():
                 self.ii.bind_content_from(self.coordinator, 'canvas_content')
 
         self._build_custom_config_dialogs()
+        self.config.add_reset_callback(self._clear_workspace)
         self.config.add_settings(self)
         self.config.load_current_config()
 
@@ -226,8 +227,16 @@ class DashboardPage():
     def update_ui(self):
         self.line_page.update_active_patterns()
 
-    def define_center(self):
-        '''enables the crossair'''
+    def _clear_workspace(self):
+        self.coordinator.clear()
+        self.line_page.delete_all_line_selectors()
+
+    def _handle_reset(self):
+        self.filename_input.value = ''
+        self.config.load_default_config()
+
+    def _toggle_define_center(self):
+        '''enables the crosshair'''
         if self.define_center.value:
             self.ii.props('cross="black"')
             self.coordinator.define_center = True

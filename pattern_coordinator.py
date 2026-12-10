@@ -38,7 +38,14 @@ class PatternCoordinator():
             self._calculate(pattern_config=pattern_config, center_config=center_config)
         except Exception as e:
             ui.notify(e, type="negative")
+            return
         self._render_to_ui(drawing_config=drawing_config)
+
+    def clear(self):
+        '''Clears generated patterns, rendered canvas SVG, and string length.'''
+        self.patterns = []
+        self._canvas_content = ''''''
+        self.draw._string_length = 0
 
     def _calculate(self, pattern_config: PatternConfig, 
                    center_config: CenterConfig):

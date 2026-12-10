@@ -51,5 +51,7 @@ class CenterPoint():
     
     def cp_config_setter(self, points: list[Point]):
         self._center_points = points
+        if hasattr(self.coordinator, '_canvas_dim'):
+            self._canvas_content = self.draw_points(self._center_points)
         self.center_callback(([x for x in range(0, len(self.center_points))]))
 
